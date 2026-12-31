@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    --bg: #E4DAC5;
+    --panel: #F4EEDE;
+    --panel-raised: #FBF7EC;
+    --ink: #2B2013;
+    --ink-soft: #6B5A44;
+    --ink-faint: #9B8B72;
+    --line: #C9BB9E;
+    --accent: #B8862E;
+    --accent-ink: #3E2A0C;
+    --green: #3F5F45;
+    --green-bg: #DCE5D9;
+    --rust: #9C4A2E;
+    --rust-bg: #EBD9CF;
+    --slate: #5C6B72;
+    --slate-bg: #DCE3E4;
+    --shadow: rgba(43, 32, 19, 0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1D1812;
+      --panel: #29221A;
+      --panel-raised: #322A20;
+      --ink: #EDE3D2;
+      --ink-soft: #B7A88D;
+      --ink-faint: #7D7159;
+      --line: #45392A;
+      --accent: #D6A448;
+      --accent-ink: #241A0A;
+      --green: #7FA184;
+      --green-bg: #2A3730;
+      --rust: #C97B5C;
+      --rust-bg: #3A2A22;
+      --slate: #93A6AD;
+      --slate-bg: #26333A;
+      --shadow: rgba(0, 0, 0, 0.4);
+    }
+    input[type="date"] { color-scheme: dark; }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1D1812;
+    --panel: #29221A;
+    --panel-raised: #322A20;
+    --ink: #EDE3D2;
+    --ink-soft: #B7A88D;
+    --ink-faint: #7D7159;
+    --line: #45392A;
+    --accent: #D6A448;
+    --accent-ink: #241A0A;
+    --green: #7FA184;
+    --green-bg: #2A3730;
+    --rust: #C97B5C;
+    --rust-bg: #3A2A22;
+    --slate: #93A6AD;
+    --slate-bg: #26333A;
+    --shadow: rgba(0, 0, 0, 0.4);
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: "Work Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, .slab { font-family: "Bitter", Georgia, "Times New Roman", serif; }
+
+  header.top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 12px;
+    background: linear-gradient(180deg, var(--bg) 70%, transparent);
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: clamp(21px, 6vw, 26px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .brand .tally {
+    font-size: 13px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .subtitle {
+    margin: 4px 0 0;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+  }
+  .export-btn {
+    margin-top: 10px;
+    border: 1.5px solid var(--line);
+    background: var(--panel);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+  .export-btn:active { background: var(--panel-raised); }
+
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 6px 18px 0;
+  }
+  .nav-tab {
+    min-width: 0;
+    text-align: center;
+    padding: 9px 3px;
+    border: 1.5px solid var(--line);
+    background: var(--panel);
+    color: var(--ink-soft);
+    font-family: "Bitter", Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    font-size: clamp(10px, 2.7vw, 13.5px);
+    line-height: 1.25;
+    border-radius: 6px;
+    cursor: pointer;
+    overflow-wrap: break-word;
+  }
+  .nav-tab.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .nav-tab .count {
+    display: block;
+    font-family: "Work Sans", sans-serif;
+    font-weight: 500;
+    font-size: 10.5px;
+    opacity: 0.75;
+  }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 10px 18px 4px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    border: 1.5px solid var(--line);
+    background: var(--panel);
+    color: var(--ink-soft);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .nav-tab:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .stat {
+    min-width: 0;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 10px 12px;
+  }
+  .stat .k {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+  }
+  .stat .v {
+    font-family: "Bitter", Georgia, "Times New Roman", serif;
+    font-size: clamp(16px, 5vw, 20px);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .pos { color: var(--green); }
+  .neg { color: var(--rust); }
+
+  main {
+    padding: 6px 18px 120px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-soft);
+  }
+  .empty .big { font-size: 40px; margin-bottom: 6px; }
+  .empty h2 { margin: 6px 0 6px; font-size: 19px; }
+  .empty p { margin: 0; font-size: 14px; line-height: 1.5; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    margin-bottom: 14px;
+    position: relative;
+    box-shadow: 0 1px 0 var(--shadow);
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 5px;
+    background: var(--status-color, var(--ink-faint));
+  }
+  .card-head {
+    padding: 14px 16px 14px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .card-head .titles { min-width: 0; }
+  .card-head h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 600;
+    overflow-wrap: break-word;
+  }
+  .card-meta {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .card-head .right-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .card-head .right-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-total {
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .status-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 3px;
+    background: var(--status-bg, var(--slate-bg));
+    color: var(--status-color, var(--slate));
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .chevron {
+    transition: transform 0.15s ease;
+    color: var(--ink-faint);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .card.open .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 16px 18px 20px;
+    border-top: 1px dashed var(--line);
+  }
+  .card.open .card-body { display: block; }
+
+  .card-subnav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 14px 0 6px;
+  }
+  .subtab-btn {
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-faint);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 7px 2px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+  .subtab-btn.active {
+    background: var(--panel-raised);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .photo-thumb {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--panel-raised);
+    border: 1px solid var(--line);
+  }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-del {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    background: rgba(20, 15, 8, 0.6);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .photo-add-tile {
+    aspect-ratio: 1;
+    border: 1.5px dashed var(--line);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-faint);
+    font-size: 22px;
+    cursor: pointer;
+    background: var(--panel-raised);
+  }
+  .photo-add-tile input { display: none; }
+
+  .portfolio-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 1px 0 var(--shadow);
+  }
+  .portfolio-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--line);
+  }
+  .portfolio-pair .half {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--panel-raised);
+  }
+  .portfolio-pair .half img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .portfolio-pair .half.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-faint);
+    font-size: 12px;
+    text-align: center;
+    padding: 6px;
+  }
+  .ph-label {
+    position: absolute;
+    bottom: 5px;
+    left: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #fff;
+    background: rgba(20, 15, 8, 0.55);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .pf-info { padding: 10px 14px 14px; }
+  .pf-info h3 { margin: 0 0 4px; font-size: 15.5px; font-weight: 600; }
+
+  .section-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    margin: 16px 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .budget-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13.5px;
+    margin-top: 14px;
+  }
+  .budget-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line);
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .budget-bar > div {
+    height: 100%;
+    background: var(--green);
+  }
+  .budget-bar.over > div { background: var(--rust); }
+
+  .bill-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 3px;
+    margin-top: 4px;
+  }
+  .bill-tag.unpaid { background: var(--rust-bg); color: var(--rust); }
+  .bill-tag.partial { background: rgba(184,134,46,0.18); color: var(--accent); }
+  .bill-tag.paid { background: var(--green-bg); color: var(--green); }
+  .bill-tag.none { background: var(--line); color: var(--ink-soft); }
+
+  .status-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .status-btn {
+    min-width: 0;
+    border: 1.5px solid var(--line);
+    background: var(--panel-raised);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 8px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+  .status-btn.current {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  ul.plain { list-style: none; margin: 0; padding: 0; }
+  .mat-row, .log-row, .pay-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+  .mat-row:last-child, .log-row:last-child, .pay-row:last-child { border-bottom: none; }
+  .mat-name { font-weight: 500; }
+  .mat-detail { color: var(--ink-soft); font-size: 12.5px; }
+  .log-date, .pay-date { color: var(--ink-faint); font-size: 12px; white-space: nowrap; flex-shrink: 0; }
+  .row-left { min-width: 0; overflow-wrap: break-word; }
+  .row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .del-x {
+    background: none;
+    border: none;
+    color: var(--ink-faint);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0 2px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .notes-text {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    white-space: pre-wrap;
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .inline-add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  .inline-add input {
+    flex: 1 1 84px;
+    min-width: 0;
+  }
+  .icon-add {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .bill-field { margin-top: 10px; }
+  .bill-field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+  }
+  .bill-field input { width: 100%; }
+
+  input, textarea, select {
+    font-family: inherit;
+    font-size: 14px;
+    border: 1.5px solid var(--line);
+    background: var(--panel-raised);
+    color: var(--ink);
+    border-radius: 4px;
+    padding: 8px 10px;
+    min-width: 0;
+    min-height: 40px;
+    line-height: 1.3;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  input[type="date"] {
+    padding-right: 8px;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    margin-left: 6px;
+    padding: 0;
+  }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 4px 2px;
+    white-space: nowrap;
+  }
+  .danger-link { color: var(--rust); }
+
+  .footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .fab {
+    position: fixed;
+    right: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    font-size: 26px;
+    box-shadow: 0 4px 14px var(--shadow);
+    cursor: pointer;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sheet-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 15, 8, 0.45);
+    z-index: 40;
+    display: none;
+    align-items: flex-end;
+  }
+  .sheet-overlay.show { display: flex; }
+  .sheet {
+    background: var(--bg);
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 14px 14px 0 0;
+    padding: 18px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -6px 24px var(--shadow);
+  }
+  .sheet h2 {
+    margin: 4px 0 16px;
+    font-size: 20px;
+  }
+  .field { margin-bottom: 12px; min-width: 0; }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  .field input, .field select, .field textarea { width: 100%; }
+  .field-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .field-row .field { flex: 1 1 100px; min-width: 0; }
+  textarea { resize: vertical; min-height: 60px; width: 100%; }
+
+  .sheet-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .btn-primary {
+    flex: 1 1 140px;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    padding: 13px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    flex: 0 1 auto;
+    background: none;
+    border: 1.5px solid var(--line);
+    color: var(--ink-soft);
+    padding: 13px 16px;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 340px) {
+    .card-subnav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <h1>Shop Log</h1>
+    <span class="tally" id="tally"></span>
+  </div>
+  <p class="subtitle">Every project, from rough lumber to invoice paid.</p>
+  <button class="export-btn" id="exportBtn">Export CSV</button>
+</header>
+
+<div class="nav-tabs" id="navTabs"></div>
+<div class="chips" id="chips"></div>
+
+<main id="main"></main>
+
+<button class="fab" id="fabAdd" aria-label="New">+</button>
+
+<div class="sheet-overlay" id="overlay">
+  <div class="sheet" id="sheetContent"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var TYPES = ["Building", "Refinishing"];
+  var NAV = ["Building", "Refinishing", "Estimating", "Billing", "Portfolio", "Journal", "Analytics"];
+  var CARD_TABS = ["Overview", "Materials", "Billing", "Profit", "Log", "Photos"];
+  var EST_STATUSES = ["Draft", "Sent", "Accepted", "Declined"];
+
+  var STATUSES_BY_TYPE = {
+    "Building": ["Planning", "Building", "Finishing", "Done"],
+    "Refinishing": ["Assessing", "Stripping & Repair", "Refinishing", "Done"]
+  };
+  var STATUS_STYLE = {
+    "Planning": { bg: "var(--slate-bg)", ink: "var(--slate)" },
+    "Assessing": { bg: "var(--slate-bg)", ink: "var(--slate)" },
+    "Building": { bg: "rgba(184,134,46,0.18)", ink: "var(--accent)" },
+    "Stripping & Repair": { bg: "rgba(184,134,46,0.18)", ink: "var(--accent)" },
+    "Finishing": { bg: "var(--green-bg)", ink: "var(--green)" },
+    "Refinishing": { bg: "var(--green-bg)", ink: "var(--green)" },
+    "Done": { bg: "var(--line)", ink: "var(--ink-soft)" },
+    "Draft": { bg: "var(--slate-bg)", ink: "var(--slate)" },
+    "Sent": { bg: "rgba(184,134,46,0.18)", ink: "var(--accent)" },
+    "Accepted": { bg: "var(--green-bg)", ink: "var(--green)" },
+    "Declined": { bg: "var(--rust-bg)", ink: "var(--rust)" }
+  };
+
+  var state = {
+    projects: [],
+    estimates: [],
+    journal: [],
+    settings: { rate: "", people: [] },
+    journalProject: "",
+    journalWorker: "me",
+    analyticsFilter: "All",
+    section: "Building",
+    filter: "All",
+    estFilter: "All",
+    portfolioFilter: "All",
+    billingFilter: "All",
+    openId: null,
+    openEstId: null,
+    cardTab: {}
+  };
+
+  function uid() { return Math.random().toString(36).slice(2, 10); }
+
+  function loadData() {
+    var projects = null, estimates = null, journal = null, settings = null;
+    try {
+      var raw = localStorage.getItem("shopLog:projects");
+      if (raw) projects = JSON.parse(raw);
+    } catch (e) { console.warn("Could not read saved projects", e); }
+    try {
+      var raw2 = localStorage.getItem("shopLog:estimates");
+      if (raw2) estimates = JSON.parse(raw2);
+    } catch (e) { console.warn("Could not read saved estimates", e); }
+    try {
+      var raw3 = localStorage.getItem("shopLog:journal");
+      if (raw3) journal = JSON.parse(raw3);
+    } catch (e) { console.warn("Could not read saved journal", e); }
+    try {
+      var raw4 = localStorage.getItem("shopLog:settings");
+      if (raw4) settings = JSON.parse(raw4);
+    } catch (e) { console.warn("Could not read saved settings", e); }
+    return { projects: projects, estimates: estimates, journal: journal, settings: settings };
+  }
+
+  function saveProjects() {
+    try { localStorage.setItem("shopLog:projects", JSON.stringify(state.projects)); return true; }
+    catch (e) { console.warn("Could not save projects", e); return false; }
+  }
+  function saveEstimates() {
+    try { localStorage.setItem("shopLog:estimates", JSON.stringify(state.estimates)); }
+    catch (e) { console.warn("Could not save estimates", e); }
+  }
+  function saveJournal() {
+    try { localStorage.setItem("shopLog:journal", JSON.stringify(state.journal)); return true; }
+    catch (e) { console.warn("Could not save journal", e); return false; }
+  }
+  function saveSettings() {
+    try { localStorage.setItem("shopLog:settings", JSON.stringify(state.settings)); return true; }
+    catch (e) { console.warn("Could not save settings", e); return false; }
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return "";
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function fmtMoney(n) {
+    n = Number(n) || 0;
+    return "$" + n.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  }
+
+  function esc(s) {
+    var div = document.createElement("div");
+    div.textContent = s == null ? "" : String(s);
+    return div.innerHTML;
+  }
+
+  function touch(p) { p.updated = new Date().toISOString(); }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function csvEscape(val) {
+    var s = (val === null || val === undefined) ? "" : String(val);
+    if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function buildProjectsCSV() {
+    var header = ["Name", "Type", "Status", "Species", "Length", "Width", "Height",
+      "Target Date", "Materials Budget", "Materials Spent", "Client", "Quoted Price",
+      "Amount Paid", "Balance Due", "Payment Status", "Hours Logged", "Helper Hours", "Helper Pay", "Labor Value",
+      "Net Profit", "Margin %", "Notes", "Last Updated"];
+    var rows = [header];
+
+    state.projects.slice().sort(function (a, b) {
+      return (a.updated || "").localeCompare(b.updated || "");
+    }).forEach(function (p) {
+      var b = ensureBilling(p);
+      var quoted = Number(b.quoted) || 0;
+      var paid = projectPaid(p);
+      var updatedStr = p.updated ? new Date(p.updated).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
+      var st = projectStats(p);
+      rows.push([
+        p.name || "",
+        p.type || "",
+        p.status || "",
+        p.species || "",
+        p.length || "",
+        p.width || "",
+        p.height || "",
+        p.targetDate ? fmtDate(p.targetDate) : "",
+        p.budget || "",
+        projectSpent(p) || "",
+        b.customer || "",
+        quoted || "",
+        paid || "",
+        quoted > 0 ? Math.max(0, quoted - paid) : "",
+        billingStatus(p).text,
+        st.hours || "",
+        st.helperHours || "",
+        st.helperCost ? Math.round(st.helperCost * 100) / 100 : "",
+        st.labor ? Math.round(st.labor * 100) / 100 : "",
+        st.hasData ? Math.round(st.profit * 100) / 100 : "",
+        st.margin === null ? "" : Math.round(st.margin),
+        p.notes || "",
+        updatedStr
+      ]);
+    });
+
+    return rows.map(function (r) { return r.map(csvEscape).join(","); }).join("\r\n");
+  }
+
+  function downloadCSVFallback(csv, filename) {
+    try {
+      var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {
+      console.warn("Fallback download failed", e);
+      alert("Couldn't export right now.");
+    }
+  }
+
+  function exportProjectsCSV() {
+    if (!state.projects.length) { alert("No projects to export yet."); return; }
+    var csv = buildProjectsCSV();
+    var filename = "shop-log-projects-" + todayISO() + ".csv";
+
+    if (window.claude && typeof window.claude.use === "function") {
+      window.claude.use("downloads").then(function (downloads) {
+        if (downloads) return downloads.save({ filename: filename, data: csv });
+        downloadCSVFallback(csv, filename);
+      }).catch(function (err) {
+        if (err && err.code === "declined") return;
+        console.warn("CSV export failed", err);
+        downloadCSVFallback(csv, filename);
+      });
+    } else {
+      downloadCSVFallback(csv, filename);
+    }
+  }
+
+  function ensureBilling(p) {
+    if (!p.billing) p.billing = { customer: "", quoted: "", payments: [] };
+    if (!p.billing.payments) p.billing.payments = [];
+    return p.billing;
+  }
+  function ensurePhotos(p) {
+    if (!p.photos) p.photos = { before: [], after: [] };
+    if (!p.photos.before) p.photos.before = [];
+    if (!p.photos.after) p.photos.after = [];
+    return p.photos;
+  }
+  function hasPhotos(p) {
+    var ph = p.photos;
+    return !!(ph && ((ph.before && ph.before.length) || (ph.after && ph.after.length)));
+  }
+  function getCardTab(id) { return state.cardTab[id] || "Overview"; }
+
+  function resizeImage(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var maxDim = 1280;
+          var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          var w = Math.max(1, Math.round(img.width * scale));
+          var h = Math.max(1, Math.round(img.height * scale));
+          var canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          var ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          try { resolve(canvas.toDataURL("image/jpeg", 0.72)); }
+          catch (err) { reject(err); }
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ---------- top-level nav ----------
+
+  function renderNavTabs() {
+    var el = document.getElementById("navTabs");
+    var bCount = state.projects.filter(function (p) { return p.type === "Building"; }).length;
+    var rCount = state.projects.filter(function (p) { return p.type === "Refinishing"; }).length;
+    var eCount = state.estimates.length;
+    var pCount = state.projects.filter(hasPhotos).length;
+    var blCount = state.projects.filter(isBilled).length;
+    var jCount = state.journal.length;
+    var aCount = state.projects.filter(function (p) { return projectStats(p).hasData; }).length;
+    var counts = { "Building": bCount, "Refinishing": rCount, "Estimating": eCount, "Portfolio": pCount, "Billing": blCount, "Journal": jCount, "Analytics": aCount };
+
+    el.innerHTML = NAV.map(function (t) {
+      var active = state.section === t ? " active" : "";
+      return '<button class="nav-tab' + active + '" data-nav="' + esc(t) + '">' +
+        esc(t) + '<span class="count">' + counts[t] + "</span></button>";
+    }).join("");
+
+    Array.prototype.forEach.call(el.querySelectorAll(".nav-tab"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.section = btn.getAttribute("data-nav");
+        state.filter = "All";
+        state.estFilter = "All";
+        state.portfolioFilter = "All";
+        state.billingFilter = "All";
+        state.analyticsFilter = "All";
+        state.openId = null;
+        state.openEstId = null;
+        render();
+      });
+    });
+  }
+
+  function render() {
+    renderNavTabs();
+    var fab = document.getElementById("fabAdd");
+    if (state.section === "Estimating") {
+      renderEstimateChips();
+      renderEstimateMain();
+      fab.style.display = "flex";
+    } else if (state.section === "Portfolio") {
+      renderPortfolioChips();
+      renderPortfolioMain();
+      fab.style.display = "none";
+    } else if (state.section === "Billing") {
+      renderBillingChips();
+      renderBillingMain();
+      fab.style.display = "none";
+    } else if (state.section === "Journal") {
+      document.getElementById("chips").innerHTML = "";
+      renderJournalMain();
+      fab.style.display = "none";
+    } else if (state.section === "Analytics") {
+      renderAnalyticsChips();
+      renderAnalyticsMain();
+      fab.style.display = "none";
+    } else {
+      renderChips();
+      renderMain();
+      fab.style.display = "flex";
+    }
+  }
+
+  // ---------- project chips / list ----------
+
+  function renderChips() {
+    var chipsEl = document.getElementById("chips");
+    var statuses = STATUSES_BY_TYPE[state.section];
+    var inType = state.projects.filter(function (p) { return p.type === state.section; });
+    var counts = { All: inType.length };
+    statuses.forEach(function (s) { counts[s] = 0; });
+    inType.forEach(function (p) { counts[p.status] = (counts[p.status] || 0) + 1; });
+
+    var all = ["All"].concat(statuses);
+    chipsEl.innerHTML = all.map(function (s) {
+      var active = state.filter === s ? " active" : "";
+      return '<button class="chip' + active + '" data-status="' + esc(s) + '">' +
+        esc(s) + (counts[s] ? " (" + counts[s] + ")" : "") + "</button>";
+    }).join("");
+
+    Array.prototype.forEach.call(chipsEl.querySelectorAll(".chip"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.filter = btn.getAttribute("data-status");
+        render();
+      });
+    });
+  }
+
+  function projectSpent(p) {
+    return (p.materials || []).reduce(function (sum, m) { return sum + (Number(m.cost) || 0); }, 0);
+  }
+  function projectPaid(p) {
+    var b = ensureBilling(p);
+    return b.payments.reduce(function (sum, pay) { return sum + (Number(pay.amount) || 0); }, 0);
+  }
+  function fmtSigned(n) {
+    n = Number(n) || 0;
+    var r = Math.round(n);
+    if (r < 0) return "−$" + Math.abs(r).toLocaleString();
+    return "$" + r.toLocaleString();
+  }
+  function fmtHours(h) {
+    h = Number(h) || 0;
+    return (Math.round(h * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  }
+  function shopRate() { return Number(state.settings.rate) || 0; }
+
+  // Who did the work. No workerId (or "me") means you, which keeps older entries valid.
+  function isOwnerEntry(j) { return !j.workerId || j.workerId === "me"; }
+  function findPerson(id) {
+    return state.settings.people.find(function (x) { return x.id === id; }) || null;
+  }
+  function workerKey(j) { return isOwnerEntry(j) ? "me" : j.workerId; }
+  function workerName(j) {
+    if (isOwnerEntry(j)) return "You";
+    var person = findPerson(j.workerId);
+    return person ? person.name : "Former helper";
+  }
+  function workerRate(j) {
+    if (isOwnerEntry(j)) return shopRate();
+    var person = findPerson(j.workerId);
+    return person ? (Number(person.rate) || 0) : 0;
+  }
+  function hasHelpers() { return state.settings.people.length > 0; }
+
+  function projectTimeEntries(p) {
+    return state.journal.filter(function (j) { return j.projectId === p.id && Number(j.hours) > 0; });
+  }
+  function projectHours(p) {
+    return projectTimeEntries(p).reduce(function (sum, j) { return sum + (Number(j.hours) || 0); }, 0);
+  }
+
+  // Hours and cost grouped by person for one project.
+  function projectLaborByWorker(p) {
+    var map = {}, order = [];
+    projectTimeEntries(p).forEach(function (j) {
+      var key = workerKey(j);
+      if (!map[key]) {
+        map[key] = { key: key, name: workerName(j), owner: isOwnerEntry(j), rate: workerRate(j), hours: 0, cost: 0 };
+        order.push(key);
+      }
+      map[key].hours += Number(j.hours) || 0;
+      map[key].cost += (Number(j.hours) || 0) * workerRate(j);
+    });
+    return order.map(function (k) { return map[k]; });
+  }
+
+  // Revenue basis: the quoted price when one is set, otherwise what has actually been received.
+  function projectStats(p) {
+    var b = ensureBilling(p);
+    var quoted = Number(b.quoted) || 0;
+    var paid = projectPaid(p);
+    var revenue = quoted > 0 ? quoted : paid;
+    var materials = projectSpent(p);
+    var hours = projectHours(p);
+    var byWorker = projectLaborByWorker(p);
+    var labor = 0, helperCost = 0, helperHours = 0;
+    byWorker.forEach(function (w) {
+      labor += w.cost;
+      if (!w.owner) { helperCost += w.cost; helperHours += w.hours; }
+    });
+    var profit = revenue - materials - labor;
+    return {
+      quoted: quoted,
+      paid: paid,
+      revenue: revenue,
+      basis: quoted > 0 ? "quoted" : "received",
+      materials: materials,
+      hours: hours,
+      byWorker: byWorker,
+      unrated: byWorker.filter(function (w) { return !(w.rate > 0); }),
+      labor: labor,
+      helperCost: helperCost,
+      helperHours: helperHours,
+      cash: revenue - materials - helperCost,
+      profit: profit,
+      margin: revenue > 0 ? (profit / revenue) * 100 : null,
+      hourly: hours > 0 ? (revenue - materials) / hours : null,
+      hasData: revenue > 0 || materials > 0 || hours > 0
+    };
+  }
+
+  function isBilled(p) {
+    var b = ensureBilling(p);
+    return Number(b.quoted) > 0 || projectPaid(p) > 0;
+  }
+  function billingStatus(p) {
+    var quoted = Number(ensureBilling(p).quoted) || 0;
+    var paid = projectPaid(p);
+    if (quoted <= 0) return { key: "none", text: "No price set", cls: "none" };
+    if (paid <= 0) return { key: "unpaid", text: "Unpaid", cls: "unpaid" };
+    if (paid >= quoted) return { key: "paid", text: "Paid in full", cls: "paid" };
+    return { key: "partial", text: "Partially paid", cls: "partial" };
+  }
+
+  function renderMain() {
+    var main = document.getElementById("main");
+    var inType = state.projects.filter(function (p) { return p.type === state.section; });
+    var list = inType.filter(function (p) {
+      return state.filter === "All" || p.status === state.filter;
+    }).sort(function (a, b) { return (b.updated || "").localeCompare(a.updated || ""); });
+
+    document.getElementById("tally").textContent =
+      state.projects.length ? state.projects.length + " project" + (state.projects.length === 1 ? "" : "s") : "";
+
+    if (!list.length) {
+      var typeLower = state.section.toLowerCase();
+      main.innerHTML = inType.length
+        ? '<div class="empty"><div class="big">&#129700;</div><h2>Nothing in ' + esc(state.filter) + '</h2><p>Try another filter, or start a new ' + esc(typeLower) + ' project.</p></div>'
+        : '<div class="empty"><div class="big">&#129700;</div><h2>No ' + esc(typeLower) + ' projects yet</h2><p>Tap + to log one — status, materials,<br>billing, and notes as you go.</p></div>';
+      return;
+    }
+
+    main.innerHTML = list.map(renderCard).join("");
+
+    Array.prototype.forEach.call(main.querySelectorAll(".card-head"), function (el) {
+      el.addEventListener("click", function () {
+        var id = el.closest(".card").getAttribute("data-id");
+        state.openId = state.openId === id ? null : id;
+        render();
+      });
+    });
+
+    wireCardBodies(main);
+  }
+
+  function renderCard(p) {
+    var style = STATUS_STYLE[p.status] || STATUS_STYLE["Planning"];
+    var open = state.openId === p.id;
+    var dims = [p.length, p.width, p.height].filter(Boolean).join(" x ");
+    var metaBits = [];
+    var client = ensureBilling(p).customer;
+    if (client) metaBits.push(client);
+    if (p.species) metaBits.push(p.species);
+    if (dims) metaBits.push(dims + '"');
+    if (p.targetDate) metaBits.push("due " + fmtDate(p.targetDate));
+
+    return '<div class="card' + (open ? " open" : "") + '" data-id="' + p.id +
+      '" style="--status-color:' + style.ink + ';--status-bg:' + style.bg + '">' +
+      '<div class="card-head">' +
+        '<div class="titles">' +
+          "<h3>" + esc(p.name) + "</h3>" +
+          '<div class="card-meta">' + metaBits.map(esc).join(" &middot; ") + "</div>" +
+        "</div>" +
+        '<div class="right-col">' +
+          '<div class="right-top">' +
+            '<span class="status-tag">' + esc(p.status) + "</span>" +
+            '<svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          "</div>" +
+        "</div>" +
+      "</div>" +
+      (open ? renderCardBody(p) : "") +
+    "</div>";
+  }
+
+  function renderCardBody(p) {
+    var tab = getCardTab(p.id);
+    var body = '<div class="card-subnav">' + CARD_TABS.map(function (t) {
+      return '<button class="subtab-btn' + (tab === t ? " active" : "") + '" data-subtab="' + t + '">' + t + "</button>";
+    }).join("") + "</div>";
+
+    if (tab === "Overview") body += renderOverviewTab(p);
+    else if (tab === "Materials") body += renderMaterialsTab(p);
+    else if (tab === "Billing") body += renderBillingTab(p);
+    else if (tab === "Profit") body += renderProfitTab(p);
+    else if (tab === "Photos") body += renderPhotosTab(p);
+    else body += renderLogTab(p);
+
+    body += '<div class="footer-actions">' +
+      '<button class="link-btn" data-edit>Edit details</button>' +
+      '<button class="link-btn danger-link" data-delete>Delete project</button>' +
+    "</div>";
+
+    return '<div class="card-body">' + body + "</div>";
+  }
+
+  function rateFieldHTML() {
+    return '<div class="bill-field"><label>Your rate ($ per hour) &mdash; values your own time</label>' +
+      '<input type="number" min="0" step="1" placeholder="e.g. 40" value="' + esc(state.settings.rate) + '" data-shop-rate></div>';
+  }
+
+  function crewCardHTML() {
+    var rows = state.settings.people.map(function (person) {
+      return '<div class="inline-add">' +
+        '<input type="text" value="' + esc(person.name) + '" aria-label="Helper name" data-person-name="' + person.id + '">' +
+        '<input type="number" min="0" step="1" value="' + esc(person.rate) + '" placeholder="$/hr" aria-label="Hourly rate" style="max-width:90px" data-person-rate="' + person.id + '">' +
+        '<button class="del-x" data-del-person="' + person.id + '" aria-label="Remove helper">&times;</button>' +
+      "</div>";
+    }).join("");
+
+    return '<div class="card" style="padding:16px">' +
+      '<div class="section-label" style="margin-top:0">Crew &amp; hourly rates</div>' +
+      rateFieldHTML().replace('class="bill-field"', 'class="bill-field" style="margin-top:0"') +
+      '<div class="bill-field"><label>Helpers &mdash; what each one costs you per hour</label></div>' +
+      (rows || '<p class="notes-text" style="color:var(--ink-faint)">No helpers yet.</p>') +
+      '<div class="inline-add" style="margin-top:12px">' +
+        '<input type="text" placeholder="Helper name" data-new-person-name>' +
+        '<input type="number" min="0" step="1" placeholder="$/hr" style="max-width:90px" data-new-person-rate>' +
+        '<button class="icon-add" data-add-person aria-label="Add helper">+</button>' +
+      "</div>" +
+      '<p class="notes-text" style="margin-top:10px;color:var(--ink-faint)">Use each helper&rsquo;s real cost per hour: pay plus payroll taxes and workers&rsquo; comp if you carry them. A rate applies to all of that person&rsquo;s logged hours, so changing it re-values past projects.</p>' +
+    "</div>";
+  }
+
+  function wireCrewInputs(root) {
+    var addBtn = root.querySelector("[data-add-person]");
+    if (addBtn) addBtn.addEventListener("click", function () {
+      var name = root.querySelector("[data-new-person-name]").value.trim();
+      var rate = parseFloat(root.querySelector("[data-new-person-rate]").value);
+      if (!name) { root.querySelector("[data-new-person-name]").focus(); return; }
+      state.settings.people.push({ id: uid(), name: name, rate: rate > 0 ? String(rate) : "" });
+      saveSettings();
+      render();
+    });
+
+    Array.prototype.forEach.call(root.querySelectorAll("[data-person-name]"), function (input) {
+      input.addEventListener("change", function () {
+        var person = findPerson(input.getAttribute("data-person-name"));
+        var name = input.value.trim();
+        if (!person) return;
+        if (name) person.name = name;
+        saveSettings();
+        render();
+      });
+    });
+
+    Array.prototype.forEach.call(root.querySelectorAll("[data-person-rate]"), function (input) {
+      input.addEventListener("change", function () {
+        var person = findPerson(input.getAttribute("data-person-rate"));
+        var v = parseFloat(input.value);
+        if (!person) return;
+        person.rate = v > 0 ? String(v) : "";
+        saveSettings();
+        render();
+      });
+    });
+
+    Array.prototype.forEach.call(root.querySelectorAll("[data-del-person]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-del-person");
+        var person = findPerson(id);
+        if (!person) return;
+        var used = state.journal.filter(function (j) { return j.workerId === id; }).length;
+        if (used > 0) {
+          alert(person.name + " has " + used + " logged time entr" + (used === 1 ? "y" : "ies") + ". Delete those Journal entries first, or set the rate to 0 instead.");
+          return;
+        }
+        if (!confirm("Remove " + person.name + " from your crew?")) return;
+        state.settings.people = state.settings.people.filter(function (x) { return x.id !== id; });
+        if (state.journalWorker === id) state.journalWorker = "me";
+        saveSettings();
+        render();
+      });
+    });
+  }
+
+  function wireRateInputs(root) {
+    Array.prototype.forEach.call(root.querySelectorAll("[data-shop-rate]"), function (input) {
+      input.addEventListener("change", function () {
+        var v = parseFloat(input.value);
+        state.settings.rate = v > 0 ? String(v) : "";
+        saveSettings();
+        render();
+      });
+    });
+  }
+
+  function renderProfitTab(p) {
+    var s = projectStats(p);
+    var html = "";
+
+    if (!s.hasData) {
+      return '<p class="notes-text" style="margin-top:14px;color:var(--ink-faint)">Nothing to analyze yet. Set a quoted price in the Billing tab, add materials, and log hours in the Journal &mdash; profit and loss shows up here.</p>' +
+        rateFieldHTML();
+    }
+
+    var cls = s.revenue <= 0 ? "none" : (s.profit >= 0 ? "paid" : "unpaid");
+    var verdict = s.revenue <= 0 ? "No revenue yet" : (s.profit >= 0 ? "Profit " + fmtSigned(s.profit) : "Loss " + fmtSigned(s.profit));
+    html += '<span class="bill-tag ' + cls + '" style="font-size:13px;padding:5px 12px">' + verdict + "</span>";
+    if (s.margin !== null) {
+      html += ' <span class="mat-detail">' + Math.round(s.margin) + "% margin</span>";
+    }
+
+    html += '<div class="section-label">Breakdown</div>' +
+      '<ul class="plain">' +
+        '<li class="mat-row"><span class="row-left">Revenue <span class="mat-detail">(' + s.basis + ')</span></span><span class="row-right">' + fmtSigned(s.revenue) + "</span></li>" +
+        '<li class="mat-row"><span class="row-left">Materials &amp; consumables</span><span class="row-right">&minus;' + fmtMoney(s.materials) + "</span></li>" +
+        '<li class="mat-row"><span class="row-left">Labor <span class="mat-detail">(' + fmtHours(s.hours) + " hrs)</span></span><span class=\"row-right\">&minus;" + fmtMoney(s.labor) + "</span></li>" +
+        '<li class="mat-row" style="font-weight:700"><span class="row-left">Net ' + (s.profit >= 0 ? "profit" : "loss") + '</span><span class="row-right">' + fmtSigned(s.profit) + "</span></li>" +
+      "</ul>";
+
+    if (s.basis === "quoted" && s.paid < s.quoted) {
+      html += '<p class="notes-text" style="margin-top:8px;color:var(--ink-faint)">Based on the quoted price. ' + fmtMoney(s.paid) + " of " + fmtMoney(s.quoted) + " received so far.</p>";
+    }
+
+    if (s.byWorker.length) {
+      html += '<div class="section-label">Labor by person</div><ul class="plain">' + s.byWorker.map(function (w) {
+        return '<li class="mat-row"><span class="row-left">' + esc(w.name) +
+          ' <span class="mat-detail">' + fmtHours(w.hours) + " hrs &times; " + fmtMoney(w.rate) + "/hr</span></span>" +
+          '<span class="row-right">' + fmtMoney(w.cost) + "</span></li>";
+      }).join("") + "</ul>";
+    }
+
+    if (s.helperHours > 0) {
+      html += '<div class="budget-row" style="margin-top:10px"><span>Cash left after materials &amp; helper pay</span><span>' + fmtSigned(s.cash) + "</span></div>" +
+        '<p class="notes-text" style="margin-top:4px;color:var(--ink-faint)">What you keep before valuing your own time.</p>';
+    }
+
+    html += '<div class="section-label">Time</div>' +
+      '<div class="budget-row" style="margin-top:0"><span>Hours logged' + (s.helperHours > 0 ? " (all workers)" : "") + "</span><span>" + fmtHours(s.hours) + "</span></div>" +
+      '<div class="budget-row"><span>Revenue per labor hour</span><span>' + (s.hourly === null ? "&mdash;" : fmtSigned(s.hourly) + "/hr") + "</span></div>" +
+      '<p class="notes-text" style="margin-top:6px;color:var(--ink-faint)">Revenue after materials, divided by every hour logged, before any labor is costed.</p>';
+
+    html += rateFieldHTML();
+    html += '<p class="notes-text" style="margin-top:6px;color:var(--ink-faint)">Helper rates are set in the Analytics tab.</p>';
+    if (s.unrated.length) {
+      html += '<p class="notes-text" style="margin-top:6px;color:var(--rust)">No rate set for ' + s.unrated.map(function (w) { return esc(w.name); }).join(", ") + " &mdash; those hours count as $0 above.</p>";
+    }
+
+    var entries = projectTimeEntries(p).slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+    html += '<div class="section-label">Time entries</div>';
+    if (entries.length) {
+      html += '<ul class="plain">' + entries.map(function (j) {
+        return '<li class="log-row"><span class="log-date">' + fmtDate(j.date) + "</span>" +
+          '<span class="row-left" style="flex:1">' + (j.text ? esc(j.text) : '<span style="color:var(--ink-faint)">No note</span>') + "</span>" +
+          '<span class="mat-detail">' + (hasHelpers() ? esc(workerName(j)) + " &middot; " : "") + fmtHours(j.hours) + " hrs</span></li>";
+      }).join("") + "</ul>";
+    } else {
+      html += '<p class="notes-text" style="color:var(--ink-faint)">No hours logged. Add them from the Journal tab.</p>';
+    }
+    return html;
+  }
+
+  function renderOverviewTab(p) {
+    var spent = projectSpent(p);
+    var budget = Number(p.budget) || 0;
+    var pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+    var over = budget > 0 && spent > budget;
+
+    var html = "";
+    if (budget > 0) {
+      html += '<div class="budget-row"><span>Materials spent</span><span>' + fmtMoney(spent) + " of " + fmtMoney(budget) + "</span></div>" +
+        '<div class="budget-bar' + (over ? " over" : "") + '"><div style="width:' + pct + '%"></div></div>';
+    } else if (spent > 0) {
+      html += '<div class="budget-row"><span>Materials so far</span><span>' + fmtMoney(spent) + "</span></div>";
+    }
+
+    html += '<div class="status-row">' + STATUSES_BY_TYPE[p.type].map(function (s) {
+      return '<button class="status-btn' + (p.status === s ? " current" : "") + '" data-set-status="' + esc(s) + '">' + esc(s) + "</button>";
+    }).join("") + "</div>";
+
+    html += p.notes
+      ? '<div class="section-label">Notes</div><p class="notes-text">' + esc(p.notes) + "</p>"
+      : '<div class="section-label">Notes</div><p class="notes-text" style="color:var(--ink-faint)">No notes yet — tap Edit details to add some.</p>';
+
+    return html;
+  }
+
+  function renderMaterialsTab(p) {
+    var materials = (p.materials || []).map(function (m) {
+      return '<li class="mat-row">' +
+        '<span class="row-left"><span class="mat-name">' + esc(m.name) + '</span>' +
+        (m.qty ? ' <span class="mat-detail">&times;' + esc(m.qty) + "</span>" : "") +
+        "</span>" +
+        '<span class="row-right">' +
+          (m.cost ? '<span class="mat-detail">' + fmtMoney(m.cost) + "</span>" : "") +
+          '<button class="del-x" data-del-mat="' + m.id + '" aria-label="Remove">&times;</button>' +
+        "</span>" +
+      "</li>";
+    }).join("");
+
+    return '<div class="section-label">Cut list &amp; materials</div>' +
+      '<ul class="plain">' + (materials || '<li class="mat-row" style="color:var(--ink-faint)">Nothing added yet</li>') + "</ul>" +
+      '<div class="inline-add">' +
+        '<input type="text" placeholder="Material" data-mat-name>' +
+        '<input type="text" placeholder="Qty" style="max-width:56px" data-mat-qty>' +
+        '<input type="number" placeholder="Cost" style="max-width:76px" data-mat-cost>' +
+        '<button class="icon-add" data-add-mat aria-label="Add material">+</button>' +
+      "</div>";
+  }
+
+  function renderBillingTab(p) {
+    var b = ensureBilling(p);
+    var quoted = Number(b.quoted) || 0;
+    var paid = projectPaid(p);
+    var pct = quoted > 0 ? Math.min(100, Math.round((paid / quoted) * 100)) : 0;
+
+    var tagClass = "none", tagText = "No price set yet";
+    if (quoted > 0) {
+      if (paid <= 0) { tagClass = "unpaid"; tagText = "Unpaid"; }
+      else if (paid >= quoted) { tagClass = "paid"; tagText = "Paid in full"; }
+      else { tagClass = "partial"; tagText = "Partially paid"; }
+    }
+
+    var payments = b.payments.slice().sort(function (a, c) { return (c.date || "").localeCompare(a.date || ""); }).map(function (pay) {
+      return '<li class="pay-row">' +
+        '<span class="pay-date">' + fmtDate(pay.date) + "</span>" +
+        '<span class="row-left" style="flex:1">' + esc(pay.note || "Payment") + "</span>" +
+        '<span class="row-right">' +
+          '<span class="mat-detail">' + fmtMoney(pay.amount) + "</span>" +
+          '<button class="del-x" data-del-pay="' + pay.id + '" aria-label="Remove">&times;</button>' +
+        "</span>" +
+      "</li>";
+    }).join("");
+
+    return '<span class="bill-tag ' + tagClass + '">' + tagText + "</span>" +
+
+      '<div class="bill-field"><label>Client name</label><input type="text" placeholder="Who this is for" value="' + esc(b.customer) + '" data-bill-customer></div>' +
+      '<div class="bill-field"><label>Quoted price</label><input type="number" placeholder="$" value="' + esc(b.quoted) + '" data-bill-quoted></div>' +
+
+      (quoted > 0 ? (
+        '<div class="budget-row" style="margin-top:14px"><span>Paid</span><span>' + fmtMoney(paid) + " of " + fmtMoney(quoted) + "</span></div>" +
+        '<div class="budget-bar"><div style="width:' + pct + '%"></div></div>' +
+        '<div class="budget-row"><span>Balance due</span><span>' + fmtMoney(Math.max(0, quoted - paid)) + "</span></div>"
+      ) : (paid > 0 ? '<div class="budget-row" style="margin-top:14px"><span>Received so far</span><span>' + fmtMoney(paid) + "</span></div>" : "")) +
+
+      '<div class="section-label">Payments</div>' +
+      '<ul class="plain">' + (payments || '<li class="pay-row" style="color:var(--ink-faint)">No payments logged</li>') + "</ul>" +
+      '<div class="inline-add">' +
+        '<input type="number" placeholder="Amount" style="max-width:90px" data-pay-amount>' +
+        '<input type="text" placeholder="Note (e.g. deposit)" data-pay-note>' +
+        '<button class="icon-add" data-add-pay aria-label="Add payment">+</button>' +
+      "</div>";
+  }
+
+  function renderLogTab(p) {
+    var log = (p.log || []).slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); }).map(function (l) {
+      return '<li class="log-row">' +
+        '<span class="log-date">' + fmtDate(l.date) + "</span>" +
+        '<span class="row-left" style="flex:1">' + esc(l.text) + "</span>" +
+        '<button class="del-x" data-del-log="' + l.id + '" aria-label="Remove">&times;</button>' +
+      "</li>";
+    }).join("");
+
+    return '<div class="section-label">Build log</div>' +
+      '<ul class="plain">' + (log || '<li class="log-row" style="color:var(--ink-faint)">No entries yet</li>') + "</ul>" +
+      '<div class="inline-add">' +
+        '<input type="text" placeholder="What did you do today?" data-log-text>' +
+        '<button class="icon-add" data-add-log aria-label="Add log entry">+</button>' +
+      "</div>";
+  }
+
+  function renderPhotosTab(p) {
+    var ph = ensurePhotos(p);
+
+    function section(label, key) {
+      var thumbs = ph[key].map(function (photo) {
+        return '<div class="photo-thumb"><img src="' + photo.src + '" alt="' + esc(label) + '">' +
+          '<button class="photo-del" data-del-photo="' + key + ':' + photo.id + '" aria-label="Remove photo">&times;</button></div>';
+      }).join("");
+      return '<div class="section-label">' + label + '</div>' +
+        '<div class="photo-grid">' + thumbs +
+          '<label class="photo-add-tile">+<input type="file" accept="image/*" multiple data-photo-input="' + key + '"></label>' +
+        "</div>";
+    }
+
+    return section("Before", "before") + section("After", "after") +
+      '<p class="notes-text" style="margin-top:14px;color:var(--ink-faint)">Adding a photo here puts this project in your Portfolio automatically.</p>';
+  }
+
+  function wireCardBodies(root) {
+    wireRateInputs(root);
+    Array.prototype.forEach.call(root.querySelectorAll(".card"), function (cardEl) {
+      var id = cardEl.getAttribute("data-id");
+      var p = state.projects.find(function (x) { return x.id === id; });
+      if (!p) return;
+
+      Array.prototype.forEach.call(cardEl.querySelectorAll("[data-subtab]"), function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          state.cardTab[p.id] = btn.getAttribute("data-subtab");
+          render();
+        });
+      });
+
+      var addMat = cardEl.querySelector("[data-add-mat]");
+      if (addMat) addMat.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var name = cardEl.querySelector("[data-mat-name]").value.trim();
+        var qty = cardEl.querySelector("[data-mat-qty]").value.trim();
+        var cost = cardEl.querySelector("[data-mat-cost]").value.trim();
+        if (!name) return;
+        p.materials = p.materials || [];
+        p.materials.push({ id: uid(), name: name, qty: qty, cost: cost });
+        touch(p); saveProjects(); render();
+      });
+
+      Array.prototype.forEach.call(cardEl.querySelectorAll("[data-del-mat]"), function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var mid = btn.getAttribute("data-del-mat");
+          p.materials = (p.materials || []).filter(function (m) { return m.id !== mid; });
+          touch(p); saveProjects(); render();
+        });
+      });
+
+      var addLog = cardEl.querySelector("[data-add-log]");
+      if (addLog) addLog.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var text = cardEl.querySelector("[data-log-text]").value.trim();
+        if (!text) return;
+        p.log = p.log || [];
+        p.log.push({ id: uid(), text: text, date: todayISO() });
+        touch(p); saveProjects(); render();
+      });
+
+      Array.prototype.forEach.call(cardEl.querySelectorAll("[data-del-log]"), function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var lid = btn.getAttribute("data-del-log");
+          p.log = (p.log || []).filter(function (l) { return l.id !== lid; });
+          touch(p); saveProjects(); render();
+        });
+      });
+
+      Array.prototype.forEach.call(cardEl.querySelectorAll("[data-set-status]"), function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          p.status = btn.getAttribute("data-set-status");
+          touch(p); saveProjects(); render();
+        });
+      });
+
+      var billCustomer = cardEl.querySelector("[data-bill-customer]");
+      if (billCustomer) billCustomer.addEventListener("change", function (e) {
+        e.stopPropagation();
+        ensureBilling(p).customer = billCustomer.value.trim();
+        touch(p); saveProjects();
+      });
+      var billQuoted = cardEl.querySelector("[data-bill-quoted]");
+      if (billQuoted) billQuoted.addEventListener("change", function (e) {
+        e.stopPropagation();
+        ensureBilling(p).quoted = billQuoted.value;
+        touch(p); saveProjects(); render();
+      });
+
+      var addPay = cardEl.querySelector("[data-add-pay]");
+      if (addPay) addPay.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var amount = cardEl.querySelector("[data-pay-amount]").value;
+        var note = cardEl.querySelector("[data-pay-note]").value.trim();
+        if (!amount || Number(amount) <= 0) return;
+        ensureBilling(p).payments.push({ id: uid(), amount: amount, note: note, date: todayISO() });
+        touch(p); saveProjects(); render();
+      });
+
+      Array.prototype.forEach.call(cardEl.querySelectorAll("[data-del-pay]"), function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var pid = btn.getAttribute("data-del-pay");
+          ensureBilling(p).payments = ensureBilling(p).payments.filter(function (x) { return x.id !== pid; });
+          touch(p); saveProjects(); render();
+        });
+      });
+
+      Array.prototype.forEach.call(cardEl.querySelectorAll("[data-photo-input]"), function (input) {
+        input.addEventListener("change", function (e) {
+          e.stopPropagation();
+          var files = Array.prototype.slice.call(input.files || []);
+          if (!files.length) return;
+          var key = input.getAttribute("data-photo-input");
+          Promise.all(files.map(function (f) { return resizeImage(f).catch(function () { return null; }); }))
+            .then(function (results) {
+              var ph = ensurePhotos(p);
+              results.forEach(function (dataURL) {
+                if (dataURL) ph[key].push({ id: uid(), src: dataURL });
+              });
+              touch(p);
+              var ok = saveProjects();
+              if (!ok) alert("Photo storage is full — try removing an older photo before adding more.");
+              render();
+            });
+        });
+      });
+
+      Array.prototype.forEach.call(cardEl.querySelectorAll("[data-del-photo]"), function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var raw = btn.getAttribute("data-del-photo");
+          var sep = raw.indexOf(":");
+          var key = raw.slice(0, sep), pid = raw.slice(sep + 1);
+          var ph = ensurePhotos(p);
+          ph[key] = ph[key].filter(function (x) { return x.id !== pid; });
+          touch(p); saveProjects(); render();
+        });
+      });
+
+      var editBtn = cardEl.querySelector("[data-edit]");
+      if (editBtn) editBtn.addEventListener("click", function (e) { e.stopPropagation(); openSheet(p); });
+
+      var delBtn = cardEl.querySelector("[data-delete]");
+      if (delBtn) delBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (confirm('Delete "' + p.name + '"? This can\'t be undone.')) {
+          state.projects = state.projects.filter(function (x) { return x.id !== p.id; });
+          state.openId = null;
+          saveProjects(); render();
+        }
+      });
+    });
+  }
+
+  // ---------- billing dashboard ----------
+
+  function renderBillingChips() {
+    var chipsEl = document.getElementById("chips");
+    var billed = state.projects.filter(isBilled);
+    var counts = { All: billed.length, Unpaid: 0, Partial: 0, Paid: 0 };
+    billed.forEach(function (p) {
+      var s = billingStatus(p);
+      if (s.key === "unpaid") counts.Unpaid++;
+      else if (s.key === "partial") counts.Partial++;
+      else if (s.key === "paid") counts.Paid++;
+    });
+
+    var opts = ["All", "Unpaid", "Partial", "Paid"];
+    chipsEl.innerHTML = opts.map(function (s) {
+      var active = state.billingFilter === s ? " active" : "";
+      return '<button class="chip' + active + '" data-bf="' + s + '">' + s +
+        (counts[s] ? " (" + counts[s] + ")" : "") + "</button>";
+    }).join("");
+
+    Array.prototype.forEach.call(chipsEl.querySelectorAll(".chip"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.billingFilter = btn.getAttribute("data-bf");
+        render();
+      });
+    });
+  }
+
+  function renderBillingRow(p) {
+    var b = ensureBilling(p);
+    var quoted = Number(b.quoted) || 0;
+    var paid = projectPaid(p);
+    var balance = Math.max(0, quoted - paid);
+    var status = billingStatus(p);
+    var pct = quoted > 0 ? Math.min(100, Math.round((paid / quoted) * 100)) : 0;
+    var barColor = status.key === "paid" ? "var(--green)" : status.key === "partial" ? "var(--accent)" : status.key === "unpaid" ? "var(--rust)" : "var(--ink-faint)";
+    var metaBits = [p.type];
+    if (b.customer) metaBits.push(b.customer);
+
+    return '<div class="card" data-id="' + p.id + '" style="padding:14px 16px 14px 20px;--status-color:' + barColor + '">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">' +
+        '<div class="titles"><h3 style="margin:0 0 4px;font-size:16px;font-weight:600">' + esc(p.name) + '</h3>' +
+        '<div class="card-meta">' + metaBits.map(esc).join(" &middot; ") + "</div></div>" +
+        '<span class="bill-tag ' + status.cls + '">' + status.text + "</span>" +
+      "</div>" +
+      (quoted > 0 ? (
+        '<div class="budget-row" style="margin-top:12px"><span>Paid</span><span>' + fmtMoney(paid) + " of " + fmtMoney(quoted) + "</span></div>" +
+        '<div class="budget-bar"><div style="width:' + pct + '%"></div></div>' +
+        '<div class="budget-row"><span>Balance due</span><span>' + fmtMoney(balance) + "</span></div>"
+      ) : '<div class="budget-row" style="margin-top:12px"><span>Received</span><span>' + fmtMoney(paid) + "</span></div>") +
+      '<div class="inline-add" style="margin-top:12px">' +
+        '<input type="number" placeholder="Amount" style="max-width:90px" data-qp-amount>' +
+        '<input type="text" placeholder="Note (e.g. deposit)" data-qp-note>' +
+        '<button class="icon-add" data-qp-add aria-label="Record payment">+</button>' +
+      "</div>" +
+      '<div class="footer-actions" style="margin-top:12px;padding-top:10px">' +
+        '<button class="link-btn" data-open-billing>Open project</button>' +
+      "</div>" +
+    "</div>";
+  }
+
+  function wireBillingRows(root) {
+    Array.prototype.forEach.call(root.querySelectorAll(".card[data-id]"), function (cardEl) {
+      var id = cardEl.getAttribute("data-id");
+      var p = state.projects.find(function (x) { return x.id === id; });
+      if (!p) return;
+
+      var addBtn = cardEl.querySelector("[data-qp-add]");
+      if (addBtn) addBtn.addEventListener("click", function () {
+        var amount = cardEl.querySelector("[data-qp-amount]").value;
+        var note = cardEl.querySelector("[data-qp-note]").value.trim();
+        if (!amount || Number(amount) <= 0) return;
+        ensureBilling(p).payments.push({ id: uid(), amount: amount, note: note, date: todayISO() });
+        touch(p); saveProjects(); render();
+      });
+
+      var openBtn = cardEl.querySelector("[data-open-billing]");
+      if (openBtn) openBtn.addEventListener("click", function () {
+        state.section = p.type;
+        state.filter = "All";
+        state.openId = p.id;
+        state.cardTab[p.id] = "Billing";
+        render();
+      });
+    });
+  }
+
+  function renderBillingMain() {
+    var main = document.getElementById("main");
+    var billed = state.projects.filter(isBilled);
+    var list = billed.filter(function (p) {
+      if (state.billingFilter === "All") return true;
+      return billingStatus(p).key === state.billingFilter.toLowerCase();
+    }).sort(function (a, b) {
+      var balA = Math.max(0, (Number(ensureBilling(a).quoted) || 0) - projectPaid(a));
+      var balB = Math.max(0, (Number(ensureBilling(b).quoted) || 0) - projectPaid(b));
+      return balB - balA;
+    });
+
+    document.getElementById("tally").textContent =
+      state.projects.length ? state.projects.length + " project" + (state.projects.length === 1 ? "" : "s") : "";
+
+    if (!list.length) {
+      main.innerHTML = billed.length
+        ? '<div class="empty"><div class="big">&#128176;</div><h2>Nothing in ' + esc(state.billingFilter) + '</h2><p>Try another filter.</p></div>'
+        : '<div class="empty"><div class="big">&#128176;</div><h2>No billing yet</h2><p>Set a quoted price in any project&rsquo;s<br>Billing tab and it&rsquo;ll show up here.</p></div>';
+      return;
+    }
+
+    main.innerHTML = list.map(renderBillingRow).join("");
+    wireBillingRows(main);
+  }
+
+  // ---------- analytics ----------
+
+  function renderAnalyticsChips() {
+    var chipsEl = document.getElementById("chips");
+    var opts = ["All", "Building", "Refinishing"];
+    chipsEl.innerHTML = opts.map(function (s) {
+      var active = state.analyticsFilter === s ? " active" : "";
+      return '<button class="chip' + active + '" data-af="' + s + '">' + s + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(chipsEl.querySelectorAll(".chip"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.analyticsFilter = btn.getAttribute("data-af");
+        render();
+      });
+    });
+  }
+
+  function renderAnalyticsMain() {
+    var main = document.getElementById("main");
+    document.getElementById("tally").textContent =
+      state.projects.length ? state.projects.length + " project" + (state.projects.length === 1 ? "" : "s") : "";
+
+    var rows = state.projects.filter(function (p) {
+      return state.analyticsFilter === "All" || p.type === state.analyticsFilter;
+    }).map(function (p) { return { p: p, s: projectStats(p) }; }).filter(function (r) { return r.s.hasData; });
+
+    rows.sort(function (a, b) { return b.s.profit - a.s.profit; });
+
+    var tot = rows.reduce(function (t, r) {
+      t.revenue += r.s.revenue; t.materials += r.s.materials; t.labor += r.s.labor;
+      t.hours += r.s.hours; t.profit += r.s.profit; t.helper += r.s.helperCost;
+      return t;
+    }, { revenue: 0, materials: 0, labor: 0, hours: 0, profit: 0, helper: 0 });
+
+    var html = crewCardHTML();
+
+    if (!rows.length) {
+      html += '<div class="empty"><div class="big">&#128200;</div><h2>No numbers to crunch yet</h2>' +
+        '<p>Set a quoted price on a project, add materials,<br>and log hours in the Journal.</p></div>';
+      main.innerHTML = html;
+      wireRateInputs(main);
+      wireCrewInputs(main);
+      return;
+    }
+
+    var netCls = tot.profit >= 0 ? "pos" : "neg";
+    html += '<div class="stat-grid">' +
+      '<div class="stat"><div class="k">Revenue</div><div class="v">' + fmtSigned(tot.revenue) + "</div></div>" +
+      '<div class="stat"><div class="k">Materials</div><div class="v">' + fmtMoney(tot.materials) + "</div></div>" +
+      '<div class="stat"><div class="k">Hours logged</div><div class="v">' + fmtHours(tot.hours) + "</div></div>" +
+      '<div class="stat"><div class="k">Labor cost</div><div class="v">' + fmtMoney(tot.labor) + "</div></div>" +
+      '<div class="stat"><div class="k">Paid to helpers</div><div class="v">' + fmtMoney(tot.helper) + "</div></div>" +
+      '<div class="stat"><div class="k">Net ' + (tot.profit >= 0 ? "profit" : "loss") + '</div><div class="v ' + netCls + '">' + fmtSigned(tot.profit) + "</div></div>" +
+    "</div>";
+
+    html += '<div class="section-label">By project (best to worst)</div>';
+    html += rows.map(function (r) {
+      var s = r.s, cls = s.profit >= 0 ? "pos" : "neg";
+      var bits = [r.p.type, fmtHours(s.hours) + " hrs", fmtMoney(s.materials) + " materials"];
+      if (s.hourly !== null) bits.push(fmtSigned(s.hourly) + "/hr");
+      return '<div class="card" data-open-profit="' + r.p.id + '" style="padding:14px 16px 14px 20px;cursor:pointer;--status-color:' + (s.profit >= 0 ? "var(--green)" : "var(--rust)") + '">' +
+        '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">' +
+          '<div class="titles" style="min-width:0"><h3 style="margin:0 0 4px;font-size:16px;font-weight:600;overflow-wrap:break-word">' + esc(r.p.name) + "</h3>" +
+          '<div class="card-meta">' + bits.map(esc).join(" &middot; ") + "</div></div>" +
+          '<div style="text-align:right;flex-shrink:0"><div class="card-total ' + cls + '">' + fmtSigned(s.profit) + "</div>" +
+          '<div class="mat-detail">' + (s.margin === null ? "" : Math.round(s.margin) + "% margin") + "</div></div>" +
+        "</div>" +
+      "</div>";
+    }).join("");
+
+    html += '<p class="notes-text" style="color:var(--ink-faint);margin-top:4px">Revenue uses each project&rsquo;s quoted price, or payments received if no quote is set. Labor is each person&rsquo;s hours &times; their own rate.</p>';
+
+    main.innerHTML = html;
+    wireRateInputs(main);
+    wireCrewInputs(main);
+
+    Array.prototype.forEach.call(main.querySelectorAll("[data-open-profit]"), function (el) {
+      el.addEventListener("click", function () {
+        var id = el.getAttribute("data-open-profit");
+        var p = state.projects.find(function (x) { return x.id === id; });
+        if (!p) return;
+        state.section = p.type;
+        state.filter = "All";
+        state.openId = p.id;
+        state.cardTab[p.id] = "Profit";
+        render();
+      });
+    });
+  }
+
+  // ---------- journal ----------
+
+  function renderJournalMain() {
+    var main = document.getElementById("main");
+
+    document.getElementById("tally").textContent =
+      state.projects.length ? state.projects.length + " project" + (state.projects.length === 1 ? "" : "s") : "";
+
+    var projectOptions = '<option value="">General shop note (no project)</option>' +
+      state.projects.slice().sort(function (a, b) { return (a.name || "").localeCompare(b.name || ""); }).map(function (p) {
+        var sel = state.journalProject === p.id ? " selected" : "";
+        return '<option value="' + p.id + '"' + sel + ">" + esc(p.name) + " (" + esc(p.type) + ")</option>";
+      }).join("");
+
+    var workerField;
+    if (hasHelpers()) {
+      workerField = '<div class="field"><label>Who worked</label><select id="j-worker">' +
+        '<option value="me">You</option>' +
+        state.settings.people.map(function (person) {
+          var sel = state.journalWorker === person.id ? " selected" : "";
+          return '<option value="' + person.id + '"' + sel + ">" + esc(person.name) + "</option>";
+        }).join("") + "</select></div>";
+    } else {
+      workerField = '<p class="notes-text" style="margin:0 0 12px;color:var(--ink-faint)">Working with a helper? ' +
+        '<button class="link-btn" id="j-setup-crew">Add a helper</button> to log hours at their own rate.</p>';
+    }
+
+    var compose = '<div class="card" style="padding:16px">' +
+      '<div class="section-label" style="margin-top:0">New entry</div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label>Date</label><input type="date" id="j-date" value="' + todayISO() + '"></div>' +
+        '<div class="field"><label>Hours worked</label><input type="number" id="j-hours" min="0" step="0.25" placeholder="0"></div>' +
+      "</div>" +
+      '<div class="field"><label>Project</label><select id="j-project">' + projectOptions + "</select></div>" +
+      workerField +
+      '<div class="field"><label>Notes</label><textarea id="j-text" placeholder="What happened in the shop today?" style="min-height:70px"></textarea></div>' +
+      '<button class="btn-primary" id="j-add" style="width:100%;margin-top:4px">Add entry</button>' +
+    "</div>";
+
+    var entries = state.journal.slice().sort(function (a, b) {
+      return (b.date || "").localeCompare(a.date || "") || (b.created || "").localeCompare(a.created || "");
+    });
+
+    var list = entries.length ? entries.map(function (j) {
+      var proj = j.projectId ? state.projects.find(function (p) { return p.id === j.projectId; }) : null;
+      var hrs = Number(j.hours) || 0;
+      var tags = "";
+      if (proj) tags += '<span class="status-tag" style="margin-right:6px">' + esc(proj.name) + "</span>";
+      if (hrs > 0 && (hasHelpers() || !isOwnerEntry(j))) tags += '<span class="mat-detail" style="margin-right:6px">' + esc(workerName(j)) + "</span>";
+      if (hrs > 0) tags += '<span class="bill-tag partial" style="margin-top:0">' + fmtHours(hrs) + " hr" + (hrs === 1 ? "" : "s") + "</span>";
+      return '<div class="card" style="padding:14px 16px">' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">' +
+          '<div class="log-date">' + fmtDate(j.date) + "</div>" +
+          "<div>" + tags + "</div>" +
+        "</div>" +
+        (j.text ? '<p class="notes-text">' + esc(j.text) + "</p>" : "") +
+        '<div style="text-align:right;margin-top:8px"><button class="link-btn danger-link" data-del-journal="' + j.id + '">Delete</button></div>' +
+      "</div>";
+    }).join("") : '<div class="empty"><div class="big">&#128221;</div><h2>No entries yet</h2><p>Jot down what happened in the shop today,<br>and log hours against a project.</p></div>';
+
+    main.innerHTML = compose + list;
+
+    document.getElementById("j-project").addEventListener("change", function () {
+      state.journalProject = this.value;
+    });
+
+    var workerSel = document.getElementById("j-worker");
+    if (workerSel) workerSel.addEventListener("change", function () { state.journalWorker = this.value; });
+
+    var setupCrew = document.getElementById("j-setup-crew");
+    if (setupCrew) setupCrew.addEventListener("click", function () {
+      state.section = "Analytics";
+      state.analyticsFilter = "All";
+      render();
+    });
+
+    document.getElementById("j-add").addEventListener("click", function () {
+      var text = document.getElementById("j-text").value.trim();
+      var date = document.getElementById("j-date").value || todayISO();
+      var hours = parseFloat(document.getElementById("j-hours").value);
+      var projectId = document.getElementById("j-project").value;
+      if (!(hours > 0)) hours = 0;
+      if (!text && !hours) return;
+      if (hours > 0 && !projectId) {
+        alert("Pick a project to log those hours against.");
+        return;
+      }
+      state.journalProject = projectId;
+      var entry = { id: uid(), date: date, text: text, created: new Date().toISOString() };
+      if (projectId) entry.projectId = projectId;
+      if (hours > 0) {
+        entry.hours = hours;
+        var worker = workerSel ? workerSel.value : "me";
+        if (worker && worker !== "me") entry.workerId = worker;
+        state.journalWorker = worker || "me";
+      }
+      state.journal.push(entry);
+      saveJournal();
+      render();
+    });
+
+    Array.prototype.forEach.call(main.querySelectorAll("[data-del-journal]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var jid = btn.getAttribute("data-del-journal");
+        state.journal = state.journal.filter(function (j) { return j.id !== jid; });
+        saveJournal();
+        render();
+      });
+    });
+  }
+
+  // ---------- portfolio ----------
+
+  function renderPortfolioChips() {
+    var chipsEl = document.getElementById("chips");
+    var withPhotos = state.projects.filter(hasPhotos);
+    var counts = { All: withPhotos.length, Building: 0, Refinishing: 0 };
+    withPhotos.forEach(function (p) { counts[p.type] = (counts[p.type] || 0) + 1; });
+
+    var opts = ["All", "Building", "Refinishing"];
+    chipsEl.innerHTML = opts.map(function (s) {
+      var active = state.portfolioFilter === s ? " active" : "";
+      return '<button class="chip' + active + '" data-pf="' + s + '">' + s +
+        (counts[s] ? " (" + counts[s] + ")" : "") + "</button>";
+    }).join("");
+
+    Array.prototype.forEach.call(chipsEl.querySelectorAll(".chip"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.portfolioFilter = btn.getAttribute("data-pf");
+        render();
+      });
+    });
+  }
+
+  function renderPortfolioCard(p) {
+    var ph = ensurePhotos(p);
+    var beforePhoto = ph.before[0];
+    var afterPhoto = ph.after[ph.after.length - 1];
+    var metaBits = [p.type];
+    if (p.species) metaBits.push(p.species);
+
+    return '<div class="portfolio-card" data-id="' + p.id + '">' +
+      '<div class="portfolio-pair">' +
+        '<div class="half' + (beforePhoto ? "" : " empty") + '">' +
+          (beforePhoto ? '<img src="' + beforePhoto.src + '" alt="Before"><span class="ph-label">Before</span>' : "No before photo") +
+        "</div>" +
+        '<div class="half' + (afterPhoto ? "" : " empty") + '">' +
+          (afterPhoto ? '<img src="' + afterPhoto.src + '" alt="After"><span class="ph-label">After</span>' : "No after photo") +
+        "</div>" +
+      "</div>" +
+      '<div class="pf-info"><h3>' + esc(p.name) + '</h3><div class="card-meta">' + metaBits.map(esc).join(" &middot; ") + "</div></div>" +
+    "</div>";
+  }
+
+  function renderPortfolioMain() {
+    var main = document.getElementById("main");
+    var list = state.projects.filter(hasPhotos).filter(function (p) {
+      return state.portfolioFilter === "All" || p.type === state.portfolioFilter;
+    }).sort(function (a, b) { return (b.updated || "").localeCompare(a.updated || ""); });
+
+    document.getElementById("tally").textContent =
+      state.projects.length ? state.projects.length + " project" + (state.projects.length === 1 ? "" : "s") : "";
+
+    if (!list.length) {
+      main.innerHTML = '<div class="empty"><div class="big">&#128247;</div><h2>No portfolio photos yet</h2>' +
+        '<p>Add before &amp; after photos from any project&rsquo;s<br>Photos tab and they&rsquo;ll show up here.</p></div>';
+      return;
+    }
+
+    main.innerHTML = list.map(renderPortfolioCard).join("");
+
+    Array.prototype.forEach.call(main.querySelectorAll(".portfolio-card"), function (el) {
+      el.addEventListener("click", function () {
+        var id = el.getAttribute("data-id");
+        var p = state.projects.find(function (x) { return x.id === id; });
+        if (!p) return;
+        state.section = p.type;
+        state.filter = "All";
+        state.openId = p.id;
+        state.cardTab[p.id] = "Photos";
+        render();
+      });
+    });
+  }
+
+  // ---------- estimates ----------
+
+  function estimateMaterialsCost(e) {
+    return (e.materials || []).reduce(function (sum, m) { return sum + (Number(m.cost) || 0); }, 0);
+  }
+
+  function estimateTotal(e) {
+    var laborCost = (Number(e.laborHours) || 0) * (Number(e.laborRate) || 0);
+    var materialsCost = estimateMaterialsCost(e);
+    var subtotal = laborCost + materialsCost;
+    var total = subtotal * (1 + (Number(e.markupPercent) || 0) / 100);
+    return { laborCost: laborCost, materialsCost: materialsCost, subtotal: subtotal, total: total };
+  }
+
+  function renderEstimateChips() {
+    var chipsEl = document.getElementById("chips");
+    var counts = { All: state.estimates.length };
+    EST_STATUSES.forEach(function (s) { counts[s] = 0; });
+    state.estimates.forEach(function (e) { counts[e.status] = (counts[e.status] || 0) + 1; });
+
+    var all = ["All"].concat(EST_STATUSES);
+    chipsEl.innerHTML = all.map(function (s) {
+      var active = state.estFilter === s ? " active" : "";
+      return '<button class="chip' + active + '" data-eststatus="' + esc(s) + '">' +
+        esc(s) + (counts[s] ? " (" + counts[s] + ")" : "") + "</button>";
+    }).join("");
+
+    Array.prototype.forEach.call(chipsEl.querySelectorAll(".chip"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.estFilter = btn.getAttribute("data-eststatus");
+        render();
+      });
+    });
+  }
+
+  function renderEstimateMain() {
+    var main = document.getElementById("main");
+    var list = state.estimates.filter(function (e) {
+      return state.estFilter === "All" || e.status === state.estFilter;
+    }).sort(function (a, b) { return (b.updated || "").localeCompare(a.updated || ""); });
+
+    document.getElementById("tally").textContent =
+      state.projects.length ? state.projects.length + " project" + (state.projects.length === 1 ? "" : "s") : "";
+
+    if (!list.length) {
+      main.innerHTML = state.estimates.length
+        ? '<div class="empty"><div class="big">&#129518;</div><h2>Nothing in ' + esc(state.estFilter) + '</h2><p>Try another filter, or start a new estimate.</p></div>'
+        : '<div class="empty"><div class="big">&#129518;</div><h2>No estimates yet</h2><p>Tap + to price out a potential job before<br>you commit the shop time.</p></div>';
+      return;
+    }
+
+    main.innerHTML = list.map(renderEstimateCard).join("");
+
+    Array.prototype.forEach.call(main.querySelectorAll(".card-head"), function (el) {
+      el.addEventListener("click", function () {
+        var id = el.closest(".card").getAttribute("data-id");
+        state.openEstId = state.openEstId === id ? null : id;
+        render();
+      });
+    });
+
+    wireEstimateBodies(main);
+  }
+
+  function renderEstimateCard(e) {
+    var style = STATUS_STYLE[e.status] || STATUS_STYLE["Draft"];
+    var open = state.openEstId === e.id;
+    var totals = estimateTotal(e);
+    var metaBits = [];
+    if (e.client) metaBits.push(e.client);
+    metaBits.push(e.type);
+
+    return '<div class="card' + (open ? " open" : "") + '" data-id="' + e.id +
+      '" style="--status-color:' + style.ink + ';--status-bg:' + style.bg + '">' +
+      '<div class="card-head">' +
+        '<div class="titles">' +
+          "<h3>" + esc(e.name) + "</h3>" +
+          '<div class="card-meta">' + metaBits.map(esc).join(" &middot; ") + "</div>" +
+        "</div>" +
+        '<div class="right-col">' +
+          '<div class="card-total">' + fmtMoney(totals.total) + "</div>" +
+          '<div class="right-top">' +
+            '<span class="status-tag">' + esc(e.status) + "</span>" +
+            '<svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          "</div>" +
+        "</div>" +
+      "</div>" +
+      (open ? renderEstimateBody(e, totals) : "") +
+    "</div>";
+  }
+
+  function renderEstimateBody(e, totals) {
+    var html = '<div class="mat-row"><span class="row-left">Labor (' + esc(e.laborHours || 0) + ' hrs &times; ' + fmtMoney(e.laborRate) + "/hr)</span><span class=\"row-right\">" + fmtMoney(totals.laborCost) + "</span></div>" +
+      '<div class="mat-row"><span class="row-left">Materials &amp; consumables</span><span class="row-right">' + fmtMoney(totals.materialsCost) + "</span></div>" +
+      '<div class="mat-row"><span class="row-left">Markup (' + esc(e.markupPercent || 0) + '%)</span><span class="row-right">' + fmtMoney(totals.total - totals.subtotal) + "</span></div>" +
+      '<div class="budget-row" style="margin-top:6px;font-weight:600"><span>Estimated total</span><span>' + fmtMoney(totals.total) + "</span></div>";
+
+    var materials = (e.materials || []).map(function (m) {
+      return '<li class="mat-row">' +
+        '<span class="row-left"><span class="mat-name">' + esc(m.name) + '</span>' +
+        (m.qty ? ' <span class="mat-detail">&times;' + esc(m.qty) + "</span>" : "") +
+        "</span>" +
+        '<span class="row-right">' +
+          '<span class="mat-detail">' + fmtMoney(m.cost) + "</span>" +
+          '<button class="del-x" data-del-estmat="' + m.id + '" aria-label="Remove">&times;</button>' +
+        "</span>" +
+      "</li>";
+    }).join("");
+
+    html += '<div class="section-label">Materials &amp; consumables</div>' +
+      '<ul class="plain">' + (materials || '<li class="mat-row" style="color:var(--ink-faint)">Nothing added yet</li>') + "</ul>" +
+      '<div class="inline-add">' +
+        '<input type="text" placeholder="Item" data-estmat-name>' +
+        '<input type="text" placeholder="Qty" style="max-width:56px" data-estmat-qty>' +
+        '<input type="number" placeholder="Cost" style="max-width:76px" data-estmat-cost>' +
+        '<button class="icon-add" data-add-estmat aria-label="Add item">+</button>' +
+      "</div>";
+
+    html += (e.notes ? '<div class="section-label">Notes</div><p class="notes-text">' + esc(e.notes) + "</p>" : "");
+
+    html += '<div class="status-row">' + EST_STATUSES.map(function (s) {
+      return '<button class="status-btn' + (e.status === s ? " current" : "") + '" data-set-eststatus="' + esc(s) + '">' + esc(s) + "</button>";
+    }).join("") + "</div>";
+
+    html += '<div class="footer-actions">' +
+      '<button class="link-btn" data-convert>Convert to project</button>' +
+      '<button class="link-btn" data-editest>Edit</button>' +
+      '<button class="link-btn danger-link" data-delest>Delete</button>' +
+    "</div>";
+
+    return '<div class="card-body">' + html + "</div>";
+  }
+
+  function wireEstimateBodies(root) {
+    Array.prototype.forEach.call(root.querySelectorAll(".card"), function (cardEl) {
+      var id = cardEl.getAttribute("data-id");
+      var e = state.estimates.find(function (x) { return x.id === id; });
+      if (!e) return;
+
+      var addEstMat = cardEl.querySelector("[data-add-estmat]");
+      if (addEstMat) addEstMat.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var name = cardEl.querySelector("[data-estmat-name]").value.trim();
+        var qty = cardEl.querySelector("[data-estmat-qty]").value.trim();
+        var cost = cardEl.querySelector("[data-estmat-cost]").value.trim();
+        if (!name) return;
+        e.materials = e.materials || [];
+        e.materials.push({ id: uid(), name: name, qty: qty, cost: cost });
+        e.updated = new Date().toISOString();
+        saveEstimates(); render();
+      });
+
+      Array.prototype.forEach.call(cardEl.querySelectorAll("[data-del-estmat]"), function (btn) {
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var mid = btn.getAttribute("data-del-estmat");
+          e.materials = (e.materials || []).filter(function (m) { return m.id !== mid; });
+          e.updated = new Date().toISOString();
+          saveEstimates(); render();
+        });
+      });
+
+      Array.prototype.forEach.call(cardEl.querySelectorAll("[data-set-eststatus]"), function (btn) {
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          e.status = btn.getAttribute("data-set-eststatus");
+          e.updated = new Date().toISOString();
+          saveEstimates(); render();
+        });
+      });
+
+      var editBtn = cardEl.querySelector("[data-editest]");
+      if (editBtn) editBtn.addEventListener("click", function (ev) { ev.stopPropagation(); openEstimateSheet(e); });
+
+      var delBtn = cardEl.querySelector("[data-delest]");
+      if (delBtn) delBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (confirm('Delete the estimate for "' + e.name + '"?')) {
+          state.estimates = state.estimates.filter(function (x) { return x.id !== e.id; });
+          state.openEstId = null;
+          saveEstimates(); render();
+        }
+      });
+
+      var convBtn = cardEl.querySelector("[data-convert]");
+      if (convBtn) convBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (!confirm('Move "' + e.name + '" into your ' + e.type + " projects? The estimate will be removed.")) return;
+        var totals = estimateTotal(e);
+        var proj = {
+          id: uid(),
+          type: e.type,
+          name: e.name,
+          species: e.species || "",
+          length: "", width: "", height: "",
+          targetDate: "",
+          budget: Math.round(totals.total),
+          notes: e.notes || "",
+          status: STATUSES_BY_TYPE[e.type][0],
+          materials: (e.materials || []).map(function (m) { return { id: uid(), name: m.name, qty: m.qty, cost: m.cost }; }),
+          log: [],
+          billing: { customer: e.client || "", quoted: Math.round(totals.total), payments: [] },
+          updated: new Date().toISOString()
+        };
+        state.projects.push(proj);
+        state.estimates = state.estimates.filter(function (x) { return x.id !== e.id; });
+        saveProjects(); saveEstimates();
+        state.section = e.type;
+        state.openId = proj.id;
+        state.openEstId = null;
+        render();
+      });
+    });
+  }
+
+  function openEstimateSheet(existing) {
+    var overlay = document.getElementById("overlay");
+    var sheetEl = document.getElementById("sheetContent");
+    var isEdit = !!existing;
+    var startType = existing ? existing.type : "Building";
+
+    sheetEl.innerHTML =
+      "<h2>" + (isEdit ? "Edit estimate" : "New estimate") + "</h2>" +
+      '<div class="field"><label>Kind of work</label><select id="e-type">' +
+        TYPES.map(function (t) { return '<option value="' + t + '">' + t + "</option>"; }).join("") +
+      "</select></div>" +
+      '<div class="field"><label>Project name</label><input type="text" id="e-name" placeholder="Client dining table"></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label>Client</label><input type="text" id="e-client" placeholder="Optional"></div>' +
+        '<div class="field"><label>Wood species</label><input type="text" id="e-species" placeholder="Optional"></div>' +
+      "</div>" +
+      '<div class="field-row">' +
+        '<div class="field"><label>Labor hours</label><input type="number" id="e-hours" placeholder="0"></div>' +
+        '<div class="field"><label>Rate ($/hr)</label><input type="number" id="e-rate" placeholder="0"></div>' +
+      "</div>" +
+      '<div class="field"><label>Markup (%)</label><input type="number" id="e-markup" placeholder="0"></div>' +
+      '<div class="field"><label>Status</label><select id="e-status">' +
+        EST_STATUSES.map(function (s) { return '<option value="' + s + '">' + s + "</option>"; }).join("") +
+      "</select></div>" +
+      '<div class="field"><label>Notes</label><textarea id="e-notes" placeholder="Scope, assumptions, timeline..."></textarea></div>' +
+      '<div class="sheet-actions">' +
+        '<button class="btn-secondary" id="e-cancel">Cancel</button>' +
+        '<button class="btn-primary" id="e-save">' + (isEdit ? "Save changes" : "Add estimate") + "</button>" +
+      "</div>";
+
+    sheetEl.querySelector("#e-type").value = startType;
+
+    if (isEdit) {
+      sheetEl.querySelector("#e-name").value = existing.name || "";
+      sheetEl.querySelector("#e-client").value = existing.client || "";
+      sheetEl.querySelector("#e-species").value = existing.species || "";
+      sheetEl.querySelector("#e-hours").value = existing.laborHours || "";
+      sheetEl.querySelector("#e-rate").value = existing.laborRate || "";
+      sheetEl.querySelector("#e-markup").value = existing.markupPercent || "";
+      sheetEl.querySelector("#e-status").value = existing.status || "Draft";
+      sheetEl.querySelector("#e-notes").value = existing.notes || "";
+    }
+
+    overlay.classList.add("show");
+    sheetEl.querySelector("#e-cancel").addEventListener("click", closeSheet);
+    sheetEl.querySelector("#e-save").addEventListener("click", function () {
+      var name = sheetEl.querySelector("#e-name").value.trim();
+      if (!name) { sheetEl.querySelector("#e-name").focus(); return; }
+
+      var data = {
+        name: name,
+        type: sheetEl.querySelector("#e-type").value,
+        client: sheetEl.querySelector("#e-client").value.trim(),
+        species: sheetEl.querySelector("#e-species").value.trim(),
+        laborHours: sheetEl.querySelector("#e-hours").value,
+        laborRate: sheetEl.querySelector("#e-rate").value,
+        markupPercent: sheetEl.querySelector("#e-markup").value,
+        status: sheetEl.querySelector("#e-status").value,
+        notes: sheetEl.querySelector("#e-notes").value.trim()
+      };
+
+      if (isEdit) {
+        Object.assign(existing, data);
+        existing.updated = new Date().toISOString();
+      } else {
+        data.id = uid();
+        data.materials = [];
+        data.updated = new Date().toISOString();
+        state.estimates.push(data);
+        state.openEstId = data.id;
+      }
+      saveEstimates();
+      closeSheet();
+      render();
+    });
+  }
+
+  // ---------- add / edit project sheet ----------
+
+  function openSheet(existing) {
+    var overlay = document.getElementById("overlay");
+    var sheetEl = document.getElementById("sheetContent");
+    var isEdit = !!existing;
+    var startType = existing ? existing.type : state.section;
+
+    sheetEl.innerHTML =
+      "<h2>" + (isEdit ? "Edit project" : "New project") + "</h2>" +
+      '<div class="field"><label>Type</label><select id="f-type">' +
+        TYPES.map(function (t) { return '<option value="' + t + '">' + t + "</option>"; }).join("") +
+      "</select></div>" +
+      '<div class="field"><label>Project name</label><input type="text" id="f-name" placeholder="Walnut coffee table"></div>' +
+      '<div class="field"><label>Client name</label><input type="text" id="f-client" placeholder="Who is this for? (optional)"></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label>Wood species</label><input type="text" id="f-species" placeholder="Walnut"></div>' +
+        '<div class="field"><label>Status</label><select id="f-status"></select></div>' +
+      "</div>" +
+      '<div class="field"><label>Dimensions (inches, L x W x H)</label>' +
+        '<div class="field-row">' +
+          '<input type="text" id="f-length" placeholder="L">' +
+          '<input type="text" id="f-width" placeholder="W">' +
+          '<input type="text" id="f-height" placeholder="H">' +
+        "</div></div>" +
+      '<div class="field"><label>Target finish date</label><input type="date" id="f-target"></div>' +
+      '<div class="field"><label>Materials budget</label><input type="number" id="f-budget" placeholder="$"></div>' +
+      '<div class="field"><label>Notes</label><textarea id="f-notes" placeholder="Joinery plan, finish, dimensions notes..."></textarea></div>' +
+      '<div class="sheet-actions">' +
+        '<button class="btn-secondary" id="f-cancel">Cancel</button>' +
+        '<button class="btn-primary" id="f-save">' + (isEdit ? "Save changes" : "Add project") + "</button>" +
+      "</div>";
+
+    function populateStatusOptions(type, selected) {
+      var statuses = STATUSES_BY_TYPE[type];
+      var statusSel = sheetEl.querySelector("#f-status");
+      statusSel.innerHTML = statuses.map(function (s) { return '<option value="' + s + '">' + s + "</option>"; }).join("");
+      statusSel.value = statuses.indexOf(selected) > -1 ? selected : statuses[0];
+    }
+
+    sheetEl.querySelector("#f-type").value = startType;
+    populateStatusOptions(startType, isEdit ? existing.status : null);
+    sheetEl.querySelector("#f-type").addEventListener("change", function () { populateStatusOptions(this.value, null); });
+
+    if (isEdit) {
+      sheetEl.querySelector("#f-name").value = existing.name || "";
+      sheetEl.querySelector("#f-client").value = ensureBilling(existing).customer || "";
+      sheetEl.querySelector("#f-species").value = existing.species || "";
+      sheetEl.querySelector("#f-length").value = existing.length || "";
+      sheetEl.querySelector("#f-width").value = existing.width || "";
+      sheetEl.querySelector("#f-height").value = existing.height || "";
+      sheetEl.querySelector("#f-target").value = existing.targetDate || "";
+      sheetEl.querySelector("#f-budget").value = existing.budget || "";
+      sheetEl.querySelector("#f-notes").value = existing.notes || "";
+    }
+
+    overlay.classList.add("show");
+    sheetEl.querySelector("#f-cancel").addEventListener("click", closeSheet);
+    sheetEl.querySelector("#f-save").addEventListener("click", function () {
+      var name = sheetEl.querySelector("#f-name").value.trim();
+      if (!name) { sheetEl.querySelector("#f-name").focus(); return; }
+
+      var data = {
+        name: name,
+        type: sheetEl.querySelector("#f-type").value,
+        species: sheetEl.querySelector("#f-species").value.trim(),
+        status: sheetEl.querySelector("#f-status").value,
+        length: sheetEl.querySelector("#f-length").value.trim(),
+        width: sheetEl.querySelector("#f-width").value.trim(),
+        height: sheetEl.querySelector("#f-height").value.trim(),
+        targetDate: sheetEl.querySelector("#f-target").value,
+        budget: sheetEl.querySelector("#f-budget").value,
+        notes: sheetEl.querySelector("#f-notes").value.trim()
+      };
+
+      var clientName = sheetEl.querySelector("#f-client").value.trim();
+
+      if (isEdit) {
+        Object.assign(existing, data);
+        ensureBilling(existing).customer = clientName;
+        touch(existing);
+      } else {
+        data.id = uid();
+        data.materials = [];
+        data.log = [];
+        data.billing = { customer: clientName, quoted: "", payments: [] };
+        data.photos = { before: [], after: [] };
+        data.updated = new Date().toISOString();
+        state.projects.push(data);
+        state.openId = data.id;
+      }
+      saveProjects();
+      closeSheet();
+      render();
+    });
+  }
+
+  function closeSheet() { document.getElementById("overlay").classList.remove("show"); }
+
+  document.getElementById("exportBtn").addEventListener("click", exportProjectsCSV);
+
+  document.getElementById("fabAdd").addEventListener("click", function () {
+    if (state.section === "Estimating") openEstimateSheet(null);
+    else openSheet(null);
+  });
+  document.getElementById("overlay").addEventListener("click", function (e) {
+    if (e.target.id === "overlay") closeSheet();
+  });
+
+  // ---------- init ----------
+
+  var loaded = loadData();
+  state.projects = loaded.projects || [];
+  state.estimates = loaded.estimates || [];
+  state.journal = loaded.journal || [];
+  if (loaded.settings && typeof loaded.settings === "object") state.settings = loaded.settings;
+  if (!Array.isArray(state.settings.people)) state.settings.people = [];
+  var migrated = false;
+  state.projects.forEach(function (p) {
+    if (!p.type) { p.type = "Building"; migrated = true; }
+    if (!p.billing) { p.billing = { customer: "", quoted: "", payments: [] }; migrated = true; }
+    if (!p.photos) { p.photos = { before: [], after: [] }; migrated = true; }
+  });
+  if (migrated) saveProjects();
+
+  var estMigrated = false;
+  state.estimates.forEach(function (e) {
+    if (!e.materials) {
+      e.materials = (Number(e.materialsCost) > 0)
+        ? [{ id: uid(), name: "Materials estimate", qty: "", cost: e.materialsCost }]
+        : [];
+      delete e.materialsCost;
+      estMigrated = true;
+    }
+  });
+  if (estMigrated) saveEstimates();
+
+  render();
+})();
+</script>
+</body>
+</html>
