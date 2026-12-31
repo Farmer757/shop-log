@@ -502,6 +502,7 @@
     border-color: var(--ink);
     color: var(--bg);
   }
+  .status-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
   ul.plain { list-style: none; margin: 0; padding: 0; }
   .mat-row, .log-row, .pay-row {
@@ -745,10 +746,11 @@
   var EST_STATUSES = ["Draft", "Sent", "Accepted", "Declined"];
 
   var STATUSES_BY_TYPE = {
-    "Building": ["Planning", "Building", "Finishing", "Done"],
-    "Refinishing": ["Assessing", "Stripping & Repair", "Refinishing", "Done"]
+    "Building": ["Backlog", "Planning", "Building", "Finishing", "Done"],
+    "Refinishing": ["Backlog", "Assessing", "Stripping & Repair", "Refinishing", "Done"]
   };
   var STATUS_STYLE = {
+    "Backlog": { bg: "var(--line)", ink: "var(--ink-faint)" },
     "Planning": { bg: "var(--slate-bg)", ink: "var(--slate)" },
     "Assessing": { bg: "var(--slate-bg)", ink: "var(--slate)" },
     "Building": { bg: "rgba(184,134,46,0.18)", ink: "var(--accent)" },
@@ -2478,6 +2480,7 @@
     if (!p.type) { p.type = "Building"; migrated = true; }
     if (!p.billing) { p.billing = { customer: "", quoted: "", payments: [] }; migrated = true; }
     if (!p.photos) { p.photos = { before: [], after: [] }; migrated = true; }
+    if (p.status === "Queued") { p.status = "Backlog"; migrated = true; }
   });
   if (migrated) saveProjects();
 
