@@ -771,6 +771,7 @@
     settings: { rate: "", people: [] },
     journalProject: "",
     journalWorker: "me",
+    crewDraft: { name: "", rate: "" },
     analyticsFilter: "All",
     section: "Building",
     filter: "All",
@@ -837,7 +838,7 @@
   function esc(s) {
     var div = document.createElement("div");
     div.textContent = s == null ? "" : String(s);
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
   function touch(p) { p.updated = new Date().toISOString(); }
@@ -1272,24 +1273,47 @@
       '<div class="bill-field"><label>Helpers &mdash; what each one costs you per hour</label></div>' +
       (rows || '<p class="notes-text" style="color:var(--ink-faint)">No helpers yet.</p>') +
       '<div class="inline-add" style="margin-top:12px">' +
-        '<input type="text" placeholder="Helper name" data-new-person-name>' +
-        '<input type="number" min="0" step="1" placeholder="$/hr" style="max-width:90px" data-new-person-rate>' +
-        '<button class="icon-add" data-add-person aria-label="Add helper">+</button>' +
+        '<input type="text" placeholder="Helper name" value="' + esc(state.crewDraft.name) + '" data-new-person-name>' +
+        '<input type="number" min="0" step="1" placeholder="$/hr" value="' + esc(state.crewDraft.rate) + '" style="max-width:90px" data-new-person-rate>' +
+        '<button class="btn-secondary" style="padding:8px 14px;font-size:13.5px;flex:0 0 auto" data-add-person>Add helper</button>' +
       "</div>" +
+      '<p class="notes-text" data-crew-hint style="margin:6px 0 0;color:var(--rust);' + (state.crewDraft.name || state.crewDraft.rate ? "" : "display:none") + '">Not saved yet &mdash; tap Add helper to save.</p>' +
       '<p class="notes-text" style="margin-top:10px;color:var(--ink-faint)">Use each helper&rsquo;s real cost per hour: pay plus payroll taxes and workers&rsquo; comp if you carry them. A rate applies to all of that person&rsquo;s logged hours, so changing it re-values past projects.</p>' +
     "</div>";
   }
 
   function wireCrewInputs(root) {
-    var addBtn = root.querySelector("[data-add-person]");
-    if (addBtn) addBtn.addEventListener("click", function () {
-      var name = root.querySelector("[data-new-person-name]").value.trim();
-      var rate = parseFloat(root.querySelector("[data-new-person-rate]").value);
-      if (!name) { root.querySelector("[data-new-person-name]").focus(); return; }
+    var nameIn = root.querySelector("[data-new-person-name]");
+    var rateIn = root.querySelector("[data-new-person-rate]");
+    var hint = root.querySelector("[data-crew-hint]");
+
+    // Keep whatever is typed in the add-helper boxes, so redraws (filter changes, tab switches) don't wipe it.
+    function syncDraft() {
+      state.crewDraft.name = nameIn.value;
+      state.crewDraft.rate = rateIn.value;
+      if (hint) hint.style.display = (nameIn.value || rateIn.value) ? "" : "none";
+    }
+    function addPerson() {
+      var name = nameIn.value.trim();
+      var rate = parseFloat(rateIn.value);
+      if (!name) { nameIn.focus(); return; }
       state.settings.people.push({ id: uid(), name: name, rate: rate > 0 ? String(rate) : "" });
+      state.crewDraft = { name: "", rate: "" };
       saveSettings();
       render();
-    });
+    }
+
+    if (nameIn && rateIn) {
+      [nameIn, rateIn].forEach(function (input) {
+        input.addEventListener("input", syncDraft);
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); addPerson(); }
+        });
+      });
+    }
+
+    var addBtn = root.querySelector("[data-add-person]");
+    if (addBtn) addBtn.addEventListener("click", addPerson);
 
     Array.prototype.forEach.call(root.querySelectorAll("[data-person-name]"), function (input) {
       input.addEventListener("change", function () {
